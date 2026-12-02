@@ -25,17 +25,23 @@ a:focus-visible{outline:3px solid var(--bordo);outline-offset:4px}
 
 main{min-height:0}
 .game-link{display:inline-block;margin:.5rem .75rem;color:var(--bordo);font-weight:700}
-.game{width:min(70rem,calc(100% - 3rem));margin:0 auto 3rem;padding:clamp(1rem,3vw,2rem);background:#fffaf2;border:1px solid #5b253b29}
-.game h2{color:var(--bordo);margin:0 0 .45rem;font-size:clamp(1.5rem,3.8vw,2.4rem)}
+.game{width:min(70rem,calc(100% - 3rem));margin:0 auto 4rem;padding:clamp(1rem,3vw,2rem) 0;background:transparent;border:0;color:#33312e}
+.game h2{color:#33312e;margin:0 0 .45rem;font-size:clamp(1.7rem,3.8vw,2.4rem);letter-spacing:-.04em}
 .game p{max-width:60ch;margin-bottom:.75rem}
-.game-layout{display:grid;grid-template-columns:minmax(0,28rem) 1fr;gap:clamp(1rem,4vw,2.4rem)}
-#board{width:100%;height:auto;display:block;border:1px solid #e6d4da;border-radius:1.75rem;background:#fbf0f2}
-#board:focus-visible,button:focus-visible{outline:3px solid var(--bordo);outline-offset:3px}
-.game-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
-.game-controls button{min-width:44px;min-height:44px;padding:.5rem;border:0;background:#f3d9b2;color:#412331;cursor:pointer;font:inherit;font-weight:800}
-.game-controls .button{background:var(--bordo);color:#fff}
+.game-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(1rem,4vw,3rem);align-items:center}
+#board{width:100%;height:auto;display:block;border:0;border-radius:0;background:transparent}
+#board:focus-visible,button:focus-visible{outline:2px solid var(--bordo);outline-offset:3px}
+.game-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem;align-items:center}
+.game-controls button{min-width:44px;min-height:44px;padding:.5rem .85rem;border:1px solid #33312e35;background:transparent;color:#33312e;cursor:pointer;font:inherit;font-weight:700;border-radius:4px}
+.game-controls .button{background:var(--bordo);color:#fff;border-color:var(--bordo)}
+.game-controls button:disabled{opacity:.45;cursor:default}
+.game-controls button:not(:disabled):hover{background:#5b253b12;color:var(--bordo)}
+.game-controls .button:hover{background:#71334e;color:#fff}
 .game-controls[hidden],.game-controls button[hidden]{display:none}
-@media(max-width:680px){.game-layout{grid-template-columns:1fr}}
+#score{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--bordo);margin-left:.5rem}
+#game-status{min-height:3em;font-size:.95rem}
+@media(max-width:680px){.game-layout{grid-template-columns:1fr}.game{width:calc(100% - 2rem)}}
+
 
 .portrait{display:block;width:min(100%,19rem);height:auto;justify-self:center}
 @media(max-width:680px){.portrait{width:min(65%,15rem)}}
@@ -70,8 +76,8 @@ main{min-height:0}
 
 <p><strong>Pontos <output id="score">0</output></strong></p>
 <p id="game-status" aria-live="polite">Selecione Começar para jogar.</p><noscript><p>Para jogar, descarregue este ficheiro e abra-o no Chrome ou Safari com JavaScript ativo.</p></noscript>
-<p><strong>Recolha</strong> 🏃 Exercício físico, 🥗 alimentação equilibrada, 🧩 estimulação cognitiva e 🤝 convívio.</p>
-<p><strong>Evita</strong> 🍺 Álcool, ⚠️ drogas e 🛋️ sedentarismo, . Ao atravessar uma margem, o cérebro reaparece do lado oposto.</p>
+<p><strong>Recolha</strong> Exercício físico, alimentação equilibrada, estimulação cognitiva e convívio.</p>
+<p><strong>Evite</strong> Álcool, drogas e sedentarismo. Ao atravessar uma margem, o cérebro reaparece do lado oposto.</p>
 </div></div>
 </section>
 <script>
@@ -102,61 +108,39 @@ main{min-height:0}
   const speed = 108;
   let player, direction, food, points, trail, previousTime, frame, state = 'idle';
 
-  function dot(x,y,r,fill,stroke) {
-    ctx.beginPath();
-    ctx.arc(x,y,r,0,Math.PI*2);
-    ctx.fillStyle=fill;
-    ctx.fill();
-    if (stroke) {
-      ctx.strokeStyle=stroke;
-      ctx.stroke();
-    }
-  }
-
-  function token(item, radius, fill, stroke) {
-    dot(item.x,item.y,radius,fill,stroke);
-    ctx.fillStyle='#4b2335';
-    ctx.fillText(item.icon,item.x,item.y+1);
+  const artwork = {
+    '🧠':'M0 -16 C-6 -23 -16 -18 -17 -11 C-25 -8 -24 3 -18 6 C-22 15 -12 23 -4 17 Q0 16 0 11 Q0 16 4 17 C12 23 22 15 18 6 C24 3 25 -8 17 -11 C16 -18 6 -23 0 -16 Z M0 -16 L0 11 M-17 -11 Q-9 -13 -8 -6 Q-15 -4 -14 2 M-18 6 Q-9 4 -7 12 M17 -11 Q9 -13 8 -6 Q15 -4 14 2 M18 6 Q9 4 7 12 M-8 -17 Q-4 -11 -7 -8 M8 -17 Q4 -11 7 -8',
+    '🏃':'M4 -16 A4 4 0 1 1 3.99 -16 M2 -8 L-5 3 L5 7 L12 18 M-5 3 L-12 15 L-19 15 M1 -7 L10 0 L17 -4 M1 -7 L-9 -5 L-15 2',
+    '🥗':'M-18 1 Q-15 17 0 17 Q15 17 18 1 Z M-12 0 Q-20 -17 -3 -12 Q3 -8 0 0 M0 0 Q-2 -19 12 -18 Q19 -6 6 0 M-5 -9 L0 0 M11 -12 L5 0',
+    '🧩':'M-16 -16 H-4 Q-9 -25 0 -25 Q9 -25 4 -16 H16 V-4 Q25 -9 25 0 Q25 9 16 4 V16 H4 Q9 7 0 7 Q-9 7 -4 16 H-16 V4 Q-7 9 -7 0 Q-7 -9 -16 -4 Z',
+    '🤝':'M-23 -5 L-14 -14 L-5 -8 L2 -12 L14 -9 L23 1 L15 12 L8 17 L-9 6 L-14 8 Z M-5 -8 L-12 0 Q-9 4 -5 1 L1 -4 L15 12 M-1 8 L9 15 M4 3 L15 11',
+    '🍺':'M-12 -12 H9 L7 18 H-10 Z M9 -8 H16 Q22 -8 21 0 Q20 8 8 8 M-13 -12 Q-20 -20 -10 -21 Q-5 -26 0 -20 Q10 -24 12 -12 M-5 -5 V12 M2 -5 V12',
+    '⚠️':'M0 -19 Q1 -21 3 -17 L20 14 Q22 18 17 18 H-17 Q-22 18 -20 14 Z M0 -8 V5 M0 11 L0 12',
+    '🛋️':'M-16 0 V-10 Q-16 -15 -10 -15 H10 Q16 -15 16 -10 V0 M-16 0 Q-24 -6 -24 4 V14 H24 V4 Q24 -6 16 0 V8 H-16 Z M-19 14 V19 M19 14 V19'
+  };
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastPoints=0, collectedAt=-Infinity;
+  function token(item, radius, color, scale=1) {
+    ctx.save();
+    ctx.translate(item.x,item.y);
+    ctx.scale(scale,scale);
+    ctx.strokeStyle=color;
+    ctx.lineWidth=item===player?1.9:1.55;
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    ctx.stroke(new Path2D(artwork[item.icon]));
+    ctx.restore();
   }
 
   function draw() {
-    const paper=ctx.createLinearGradient(0,0,640,430);
-    paper.addColorStop(0,'#fff6ed');
-    paper.addColorStop(1,'#eed8e3');
-    ctx.fillStyle=paper;
-    ctx.fillRect(0,0,640,430);
-    dot(100,385,165,'#f8e8d677');
-    dot(580,45,138,'#fff9ee78');
-    ctx.strokeStyle='#a6728d38';
-    ctx.lineWidth=1;
-    for (let i=0;i<3;i++) {
-      ctx.beginPath();
-      ctx.ellipse(327,215,287+i*17,105+i*17,-.28,0,Math.PI*2);
-      ctx.stroke();
-    }
-    if (trail.length>1) {
-      ctx.beginPath();
-      ctx.moveTo(trail[0].x,trail[0].y);
-      [...trail.slice(1),player].forEach((point,i) => {
-        const previous=trail[i];
-        if (Math.abs(point.x-previous.x)>board.width/2 || Math.abs(point.y-previous.y)>board.height/2) {
-          ctx.moveTo(point.x,point.y);
-        } else {
-          ctx.lineTo(point.x,point.y);
-        }
-      });
-      ctx.lineCap='round';
-      ctx.lineWidth=7;
-      ctx.strokeStyle='#ad668e78';
-      ctx.stroke();
-    }
-    ctx.lineWidth=1;
-    ctx.font='23px system-ui';
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    obstacles.forEach(item => token(item,itemRadius,'#f4d0d5','#9d6277'));
-    token(food,itemRadius,'#e1ebdd','#7d9a74');
-    token(player,playerRadius,'#ffecce','#65334b');
+    ctx.clearRect(0,0,640,430);
+    if(points===0){lastPoints=0;collectedAt=-Infinity;}
+    else if(points>lastPoints){lastPoints=points;collectedAt=performance.now();}
+    obstacles.forEach(item => token(item,itemRadius,'#5b253b',.82));
+    token(food,itemRadius,'#33312e',.82);
+    const age=performance.now()-collectedAt;
+    const pulse=!reduceMotion.matches && age<260 ? 1+.13*Math.sin(Math.PI*age/260) : 1;
+    token(player,playerRadius,'#33312e',pulse);
   }
 
   function placeFood() {
@@ -184,6 +168,7 @@ main{min-height:0}
 
   function finish(message) {
     state='ended';
+    if (!reduceMotion.matches && board.animate) { board.animate([{opacity:1},{opacity:.66},{opacity:1}],{duration:280}); }
     pause.hidden=true;
     start.textContent='Jogar novamente';
     status.textContent=message;
