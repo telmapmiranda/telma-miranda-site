@@ -86,7 +86,8 @@ main{min-height:0}
 <p><strong>Pontos <output id="score">0</output></strong></p>
 <p id="game-status" aria-live="polite">Selecione Começar para jogar.</p><noscript><p>Para jogar, descarregue este ficheiro e abra-o no Chrome ou Safari com JavaScript ativo.</p></noscript>
 <p><strong>Recolha</strong> 🏃 Exercício físico, 🥗 alimentação equilibrada, 🧩 estimulação cognitiva e 🤝 convívio.</p>
-<p><strong>Evite</strong> 🍺 Álcool, ⚠️ drogas e 🛋️ sedentarismo. Ao atravessar uma margem, o cérebro reaparece do lado oposto.</p>
+<p><strong>Evite</strong> 🍺 Álcool, 💉 drogas, 🛋️ sedentarismo e ⚠️ stress.</p>
+<p>Ao atravessar uma margem, o cérebro reaparece do lado oposto.</p>
 </div></div>
 </section>
 <script>
@@ -107,7 +108,8 @@ main{min-height:0}
   const healthy = [['🏃','exercício físico'],['🥗','alimentação equilibrada'],['🧩','estimulação cognitiva'],['🤝','convívio']];
   const obstacles = [
     {x:410,y:88,icon:'🍺',name:'álcool'},
-    {x:530,y:310,icon:'⚠️',name:'drogas'},
+    {x:530,y:310,icon:'💉',name:'drogas'},
+    {x:320,y:62,icon:'⚠️',name:'stress'},
     {x:226,y:325,icon:'🛋️',name:'sedentarismo'}
   ];
   const directions = {ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0]};
