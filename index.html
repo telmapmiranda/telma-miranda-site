@@ -216,6 +216,12 @@ body .clinical-cards .card h3,[data-style=galeria] body .clinical-cards .card h3
   [data-style=maison] .hero .figure{grid-column:1;grid-row:1;max-width:420px;justify-self:end}
   [data-style=maison] .hero>div{grid-column:2;grid-row:1}
 }
+
+#analytics-options{position:fixed;z-index:5;inset:auto 1rem 1rem auto;width:min(28rem,calc(100% - 2rem));padding:1rem;background:#fff;color:#30242a;border:1px solid #d9becb;box-shadow:0 .5rem 2rem #321a2a26}
+#analytics-options p{margin:0 0 .6rem}
+#analytics-options button,#analytics-settings{font:inherit;cursor:pointer}
+#analytics-options .buttons{margin-top:.65rem}
+#analytics-settings{background:none;color:inherit;border:0;text-decoration:underline;padding:0}
 </style>
 <body>
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -282,7 +288,7 @@ body .clinical-cards .card h3,[data-style=galeria] body .clinical-cards .card h3
 </div></div></section>
 <section class="section contact" id="contacto"><div class="wrap split"><div><h2>Marcação e contacto</h2><p>Para pedir uma consulta ou esclarecer dúvidas sobre os serviços, pode contactar-me por email ou WhatsApp.</p><a class="email" href="mailto:telmamirandaneuropsicologa@gmail.com">telmamirandaneuropsicologa@gmail.com</a><div class="buttons"><a class="button" href="mailto:telmamirandaneuropsicologa@gmail.com?subject=Pedido%20de%20marca%C3%A7%C3%A3o">Pedir marcação por email</a><a class="button whatsapp" href="https://wa.me/message/OALA7YP2ZMDSK1">Falar comigo no WhatsApp</a></div></div><div><h3>Consultas presenciais no Porto</h3><p><a href="https://winmotional.pt">Clínica Winmotional</a><br>Rua Júlio Dinis 561, 5.º, Sala 505<br>4050-325 Porto</p></div></div></section>
 </main>
-<footer><div class="wrap footer-inner"><span>Telma Miranda · Neuropsicóloga</span><span><a href="https://instagram.com/telmamiranda.neuropsicologa">Instagram</a> · <a href="https://www.linkedin.com/in/telmamiranda">LinkedIn</a></span></div></footer>
+<footer><div class="wrap footer-inner"><span>Telma Miranda · Neuropsicóloga</span><span><a href="https://instagram.com/telmamiranda.neuropsicologa">Instagram</a> · <a href="https://www.linkedin.com/in/telmamiranda">LinkedIn</a></span></div><div class="wrap"><button id="analytics-settings" type="button" aria-controls="analytics-options" hidden>Preferências de cookies</button></div></footer>
 <dialog id="perfil" aria-labelledby="perfil-titulo">
 <form method="dialog" class="dialog-close"><button type="submit" class="close" autofocus>Fechar</button></form>
 <p class="eyebrow">Perfil profissional</p>
@@ -345,6 +351,90 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     document.getElementById('perfil').close();
   });
 }
+</script>
+<aside id="analytics-options" aria-labelledby="analytics-title" hidden>
+<p id="analytics-title"><strong>Cookies de análise</strong></p>
+<p>Se aceitar, o Google Analytics mede as visitas e os cliques nos botões de contacto e do Advento. Pode alterar a sua escolha no rodapé.</p>
+<div class="buttons"><button class="button outline" type="button" data-analytics-choice="reject">Recusar análise</button><button class="button" type="button" data-analytics-choice="accept">Aceitar análise</button></div>
+</aside>
+<script>
+(() => {
+  const id = 'G-MH42GQKVXW';
+  const key = 'telma-analytics-choice';
+  const panel = document.querySelector('#analytics-options');
+  const settings = document.querySelector('#analytics-settings');
+  let choice;
+  let loaded = false;
+  try { choice = localStorage.getItem(key); } catch {}
+  window['ga-disable-' + id] = true;
+
+  function enable() {
+    window['ga-disable-' + id] = false;
+    if (loaded) return;
+    loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'granted', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', id, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+    });
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(tag);
+  }
+
+  function disable() {
+    window['ga-disable-' + id] = true;
+    if (!loaded) return;
+    window.gtag('consent', 'update', {analytics_storage: 'denied'});
+  }
+
+  panel.hidden = choice === 'accept' || choice === 'reject';
+  settings.hidden = false;
+  if (choice === 'accept') enable();
+
+  settings.addEventListener('click', () => {
+    panel.hidden = false;
+    panel.querySelector('button').focus();
+  });
+  panel.addEventListener('click', event => {
+    const button = event.target.closest('[data-analytics-choice]');
+    if (!button) return;
+    choice = button.dataset.analyticsChoice;
+    try { localStorage.setItem(key, choice); } catch {}
+    if (choice === 'accept') {
+      enable();
+      window.gtag('consent', 'update', {analytics_storage: 'granted'});
+    } else {
+      disable();
+      for (const entry of document.cookie.split(';')) {
+        const name = entry.split('=')[0].trim();
+        if (name !== '_ga' && !name.startsWith('_ga_')) continue;
+        document.cookie = name + '=; Max-Age=0; Path=/';
+        document.cookie = name + '=; Max-Age=0; Path=/; Domain=' + location.hostname;
+      }
+    }
+    panel.hidden = true;
+    if (panel.contains(document.activeElement)) settings.focus({preventScroll:true});
+  });
+  document.addEventListener('click', event => {
+    if (choice !== 'accept') return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const destination = link.getAttribute('href');
+    if (destination.startsWith('mailto:')) window.gtag('event', 'contact_email_click');
+    else if (destination.startsWith('https://wa.me/message/')) window.gtag('event', 'contact_whatsapp_click');
+    else if (destination.startsWith('https://www.instagram.com/p/DgX3OflonTJ/')) window.gtag('event', 'advento_access_click');
+  });
+})();
 </script>
 </body>
 </html>
