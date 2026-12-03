@@ -379,10 +379,16 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
     window.gtag('js', new Date());
+    const landing = new URL(location.pathname, location.origin);
+    const query = new URLSearchParams(location.search);
+    for (const name of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+      const value = query.get(name);
+      if (value && /^[a-z0-9_-]{1,80}$/i.test(value)) landing.searchParams.set(name, value);
+    }
     window.gtag('config', id, {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: location.origin + location.pathname,
+      page_location: landing.href,
       page_referrer: document.referrer ? new URL(document.referrer).origin : ''
     });
     const tag = document.createElement('script');
