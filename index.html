@@ -792,7 +792,12 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   });
   document.getElementById('recursos-gratuitos').addEventListener('submit', event => {
     if (choice !== 'accept' || !event.target.matches('.resource-form')) return;
-    window.gtag('event', 'free_resource_email_open');
+    const resourceEvents = new Map([
+      ['Quadro de orientação', 'free_orientation_board_email_open'],
+      ['Caderno de exercícios', 'free_exercise_book_email_open']
+    ]);
+    const eventName = resourceEvents.get(event.target.dataset.recurso);
+    if (eventName) window.gtag('event', eventName);
   }, true);
   document.addEventListener('click', event => {
     if (choice !== 'accept') return;
