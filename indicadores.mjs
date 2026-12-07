@@ -9,7 +9,7 @@ const labels = {
   assessment: 'Ver detalhes da avaliação neuropsicológica'
 };
 const origins = ['Google', 'Instagram', 'Facebook', 'Acesso direto', 'Outros'];
-const protectedHeaders = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
+const protectedHeaders = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'same-origin' };
 
 function page(body, status = 200) {
   return new Response(`<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Indicadores do meu site</title><style>body{margin:2rem auto;padding:0 1rem;max-width:42rem;background:#f7f5f0;color:#173c31;font:1rem/1.5 system-ui,sans-serif}h1{line-height:1.15}form{display:flex;align-items:end;gap:.7rem;flex-wrap:wrap}label{display:grid;gap:.3rem}input,select,button{font:inherit;padding:.6rem;border:1px solid #bec9c3;border-radius:.35rem}button{background:#173c31;color:white;cursor:pointer}table{width:100%;border-collapse:collapse;background:white}td,th{padding:.55rem;border-bottom:1px solid #d5dcd7;text-align:left}td:last-child,th:last-child{text-align:right}</style><main><h1>Indicadores do meu site</h1>${body}</main></html>`, {status, headers: {...protectedHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"}});
@@ -57,7 +57,15 @@ export default {
     const isEvent = url.pathname === '/api/indicadores/evento';
     if (!isPanel && !isEvent) return env.ASSETS.fetch(request);
     if (isPanel && request.method === 'GET') return page(form);
-    if (request.method !== 'POST' || request.headers.get('Origin') !== url.origin) return new Response(null, {status: 405, headers: protectedHeaders});
+    const originHeader = request.headers.get('Origin');
+    const sameOrigin = originHeader === url.origin;
+    const privateBrowser = isPanel && (originHeader === null || originHeader === 'null') &&
+      request.headers.get('Sec-Fetch-Site') !== 'cross-site';
+    if (request.method !== 'POST' || (!sameOrigin && !privateBrowser)) {
+      return isPanel
+        ? page('<p role="alert">Abra novamente o painel para enviar o código.</p>' + form, 403)
+        : new Response(null, {status: 405, headers: protectedHeaders});
+    }
     if (Number(request.headers.get('Content-Length')) > 2048) return new Response(null, {status: 413, headers: protectedHeaders});
     const counters = env.SITE_COUNTERS.getByName('site');
     if (isEvent) {
@@ -72,8 +80,14 @@ export default {
     if (!await authorized(input.get('code'), env)) return page('<p role="alert">Código incorreto.</p>' + form, 401);
     const requested = Number(input.get('days'));
     const days = [7, 28, 90].includes(requested) ? requested : 28;
-    const result = await counters.fetch('https://counters.invalid/?days=' + days);
-    const {current, previous} = await result.json();
+    let current, previous;
+    try {
+      const result = await counters.fetch('https://counters.invalid/?days=' + days);
+      if (!result.ok) throw new Error('Counters unavailable');
+      ({current, previous} = await result.json());
+    } catch {
+      return page('<p role="alert">Não foi possível carregar os indicadores. Tente novamente.</p>' + form, 503);
+    }
     const rows = Object.entries(labels).map(([key, title]) => `<tr><th scope="row">${title}</th><td>${current[key] ?? 0}</td><td>${previous[key] ?? 0}</td></tr>`).join('');
     const originRows = origins.map(name => `<tr><th scope="row">${name}</th><td>${current['origin:' + name] ?? 0}</td></tr>`).join('');
     return page(form + `<p><strong>Últimos ${days} dias · ${current.visit ?? 0} visitas</strong></p><p>Os números contam visitas e cliques desde a ativação, mediante aceitação dos cookies de análise.</p><table><thead><tr><th>Ação</th><th>Período</th><th>Anterior</th></tr></thead><tbody>${rows}</tbody></table><h2>De onde vieram</h2><table><thead><tr><th>Origem</th><th>Visitas</th></tr></thead><tbody>${originRows}</tbody></table><h2>Pesquisas no Google</h2><p><a href="https://search.google.com/search-console">Ver consultas na Search Console</a></p>`);
