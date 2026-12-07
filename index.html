@@ -713,7 +713,7 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
 </script>
 <aside id="analytics-options" aria-labelledby="analytics-title" hidden>
 <p id="analytics-title"><strong>Cookies de análise</strong></p>
-<p>Se aceitar, o Google Analytics mede as visitas e os cliques nos botões de contacto e do Advento. Pode alterar a sua escolha no rodapé.</p>
+<p>Se aceitar, o Google Analytics mede as visitas e os cliques nos botões de contacto, do Advento e de pedido de recursos. Pode alterar a sua escolha no rodapé.</p>
 <div class="buttons"><button class="button outline" type="button" data-analytics-choice="reject">Recusar análise</button><button class="button" type="button" data-analytics-choice="accept">Aceitar análise</button></div>
 </aside>
 <script>
@@ -790,6 +790,10 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     panel.hidden = true;
     if (panel.contains(document.activeElement)) settings.focus({preventScroll:true});
   });
+  document.getElementById('recursos-gratuitos').addEventListener('submit', event => {
+    if (choice !== 'accept' || !event.target.matches('.resource-form')) return;
+    window.gtag('event', 'free_resource_email_open');
+  }, true);
   document.addEventListener('click', event => {
     if (choice !== 'accept') return;
     const link = event.target.closest('a[href]');
