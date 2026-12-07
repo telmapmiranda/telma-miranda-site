@@ -727,10 +727,30 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   try { choice = localStorage.getItem(key); } catch {}
   window['ga-disable-' + id] = true;
 
+  function recordIndicator(kind, origin) {
+    if (choice !== 'accept' || location.hostname !== 'telmamirandaneuropsicologa.pt') return;
+    fetch('/api/indicadores/evento', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({kind, origin}), keepalive: true
+    }).catch(() => {});
+  }
+
+  function recordVisit() {
+    const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+    const referrer = document.referrer ? new URL(document.referrer).hostname : '';
+    let origin = 'Acesso direto';
+    if (source === 'google' || /(^|\.)google\./.test(referrer)) origin = 'Google';
+    else if (source === 'instagram' || /(^|\.)instagram\.com$/.test(referrer)) origin = 'Instagram';
+    else if (source === 'facebook' || /(^|\.)facebook\.com$/.test(referrer)) origin = 'Facebook';
+    else if (source || (referrer && referrer !== location.hostname)) origin = 'Outros';
+    recordIndicator('visit', origin);
+  }
+
   function enable() {
     window['ga-disable-' + id] = false;
     if (loaded) return;
     loaded = true;
+    recordVisit();
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('consent', 'default', {
@@ -790,6 +810,11 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     panel.hidden = true;
     if (panel.contains(document.activeElement)) settings.focus({preventScroll:true});
   });
+  for (const [id, kind] of [['rastreio', 'screening'], ['avaliacao', 'assessment']]) {
+    document.querySelector('#' + id + ' details')?.addEventListener('toggle', event => {
+      if (event.target.open) recordIndicator(kind);
+    });
+  }
   document.getElementById('recursos-gratuitos').addEventListener('submit', event => {
     if (choice !== 'accept' || !event.target.matches('.resource-form')) return;
     const resourceEvents = new Map([
@@ -797,13 +822,19 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
       ['Caderno de exercícios', 'free_exercise_book_email_open']
     ]);
     const eventName = resourceEvents.get(event.target.dataset.recurso);
-    if (eventName) window.gtag('event', eventName);
+    if (eventName) {
+      window.gtag('event', eventName);
+      recordIndicator(event.target.dataset.recurso === 'Quadro de orientação' ? 'board' : 'book');
+    }
   }, true);
   document.addEventListener('click', event => {
     if (choice !== 'accept') return;
     const link = event.target.closest('a[href]');
     if (!link) return;
     const destination = link.getAttribute('href');
+    if (link.textContent.trim() === 'Pedir consulta por email') recordIndicator('email');
+    else if (destination.startsWith('https://wa.me/message/')) recordIndicator('whatsapp');
+    else if (destination.startsWith('https://www.instagram.com/p/DgX3OflonTJ/')) recordIndicator('advent');
     if (destination.startsWith('mailto:')) window.gtag('event', 'contact_email_click');
     else if (destination.startsWith('https://wa.me/message/')) window.gtag('event', 'contact_whatsapp_click');
     else if (destination.startsWith('https://www.instagram.com/p/DgX3OflonTJ/')) window.gtag('event', 'advento_access_click');
