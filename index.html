@@ -229,6 +229,8 @@ body .clinical-cards .card h3,[data-style=galeria] body .clinical-cards .card h3
 dialog#check-up{width:min(48rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;padding:clamp(1rem,3vw,2rem)}
 
 .free-resources{background:#faf4f5;border-block:1px solid #e6d3db}
+.free-resources .intro{max-width:none}
+@media (min-width:1000px){.free-resources .intro{white-space:nowrap}}
 .resource-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
 .resource-pair article{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1.2rem,4vw,2.1rem);background:#fffaf1;border:1px solid #e6d3db;border-top:3px solid #65334b}
 .resource-pair article .button{margin-top:auto}
