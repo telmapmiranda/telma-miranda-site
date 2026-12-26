@@ -838,6 +838,9 @@ summary > .i {
   padding: 1rem 0;
   border-bottom: 1px solid var(--line);
 }
+.facts.wide {
+  grid-column: 1/-1;
+}
 .facts b {
   font-weight: 700;
   color: var(--wine);
@@ -1248,6 +1251,10 @@ input[type='checkbox'] {
   }
   .guide {
     padding: 1.5rem;
+  }
+  .facts.wide {
+    margin-top: -2.5rem;
+    border-top: 0;
   }
   .facts li {
     grid-template-columns: minmax(0, 1fr);
