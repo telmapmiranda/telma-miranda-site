@@ -55,7 +55,8 @@
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
-    document.head.append(tag);
+    /* só no site público, para as pré-visualizações não entrarem nas estatísticas */
+    if (location.hostname === 'telmamirandaneuropsicologa.pt') document.head.append(tag);
   }
 
   function disable() {
