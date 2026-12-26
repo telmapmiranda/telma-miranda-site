@@ -1,2 +1,6 @@
 indicadores.mjs
 wrangler.jsonc
+.git
+.wrangler
+.assetsignore
+README.md
