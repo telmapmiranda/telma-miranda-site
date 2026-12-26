@@ -14,7 +14,7 @@
   },
   "main": "indicadores.mjs",
   "vars": {
-    "INDICADORES_HASH": "38799cd0109a36df3a16883a04de0f5313b1469e6f0b4b1e3e1cc8cd93346a92"
+    "INDICADORES_HASH": "80cb5e9e409f81995cb77985c71e35af11672f6d4fa2611be8e2a9b7780e7698"
   },
   "durable_objects": {
     "bindings": [
