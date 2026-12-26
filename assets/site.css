@@ -747,11 +747,11 @@ summary > .i {
   flex-direction: column;
 }
 .res .fan {
-  height: 230px;
+  height: 250px;
   background: var(--blush);
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: center;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -761,7 +761,7 @@ summary > .i {
   width: 132px;
   height: auto;
   flex: none;
-  margin: 0 -14px -34px;
+  margin: 8px -12px 0;
   border-radius: 4px;
   box-shadow: 0 6px 20px #36172a33;
   transition: translate 0.3s;
@@ -770,14 +770,19 @@ summary > .i {
   rotate: -5deg;
 }
 .fan img:nth-child(2) {
-  margin-bottom: -14px;
+  margin-top: -8px;
   z-index: 1;
 }
 .fan img:nth-child(3) {
   rotate: 5deg;
 }
 .fan:hover img {
-  translate: 0 -8px;
+  translate: 0 -6px;
+}
+@media (max-width: 480px) {
+  .fan img {
+    width: 112px;
+  }
 }
 .res .tx {
   padding: 1.6rem;
