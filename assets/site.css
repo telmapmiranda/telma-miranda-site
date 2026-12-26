@@ -759,6 +759,7 @@ summary > .i {
 }
 .fan img {
   width: 132px;
+  height: auto;
   flex: none;
   margin: 0 -14px -34px;
   border-radius: 4px;
@@ -1059,8 +1060,14 @@ input[type='checkbox'] {
   gap: 1rem;
   margin-top: 1rem;
 }
+@media (min-width: 620px) {
+  .pages {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+}
 .pages img {
   width: 100%;
+  height: auto;
   border: 1px solid var(--line);
 }
 .pages figcaption {
