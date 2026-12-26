@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Cuide do seu cérebro | Telma Miranda</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="preload" href="/assets/raleway-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fontes.css">
+<style>
+*{box-sizing:border-box;margin:0}:root{color-scheme:light;--ink:#2a1c24;--wine:#5b253b}
+html,body{height:100%}body{overflow:hidden;background:#fbd9e3;color:var(--ink);font:500 1.06rem/1.5 Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+#g{position:fixed;inset:0;transition:background .8s}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+.hud{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:max(1rem,env(safe-area-inset-top)) clamp(1rem,3vw,2rem);pointer-events:none}.hud>*{pointer-events:auto}
+.pts{font-weight:900;font-size:clamp(2.6rem,6vw,4rem);line-height:.9;letter-spacing:-.04em;color:var(--wine)}.pts small{white-space:nowrap;display:block;margin-top:.5rem;font-size:1rem;font-weight:700;letter-spacing:0;color:var(--ink)}
+.dir{display:flex;align-items:center;gap:.8rem}.vid{display:flex;gap:.25rem}.vid svg{width:28px;height:28px;fill:#e8506e;transition:fill .3s,scale .3s}.vid .no{fill:#2a1c2426;scale:.8}
+button,.bt{font:inherit;font-weight:700;min-height:48px;padding:.5rem 1.3rem;border:2px solid var(--wine);border-radius:99px;background:#fff;color:var(--wine);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.bt:hover{background:#36172a;border-color:#36172a;color:#fff}.p{background:var(--wine);color:#fff}:focus-visible{outline:3px solid #a4486d;outline-offset:3px}
+#volta{margin-left:auto}#dito{position:fixed;left:50%;top:21%;translate:-50% 0;padding:.45rem 1.2rem;border-radius:99px;background:#fff;font-weight:800;font-size:1.2rem;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:90vw}#dito.on{opacity:1}
+.pad{position:fixed;inset:auto 0 max(1.2rem,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 clamp(1rem,5vw,4rem);pointer-events:none}.pad button{pointer-events:auto;width:76px;height:76px;padding:0;border:0;background:var(--wine);color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pad button:active{background:#a4486d}.pad svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.capa{position:fixed;inset:0;display:grid;align-items:end;justify-items:start;padding:clamp(1rem,4vw,3.5rem);overflow:auto}.cx{width:min(100%,31rem);background:#fff;border-radius:28px;padding:clamp(1.4rem,4vw,2.2rem)}
+h1,h2{font-weight:900;font-size:clamp(2rem,6vw,3rem);line-height:1.02;letter-spacing:-.04em;margin-bottom:.8rem}.cx p+p{margin-top:.6rem}.cx p b{font-weight:800}.ac{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+[hidden]{display:none!important}.fim{font-size:1.15rem}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media(max-width:600px){.cx{padding:1.3rem}.ac>*{flex:1 1 100%}}
+@media(max-height:560px){.capa{align-items:center}h1,h2{font-size:1.7rem}}
+</style></head><body>
+<div id="g"><canvas tabindex="0" role="img" aria-label="Jogo. Use as setas esquerda e direita para mudar de faixa"></canvas></div>
+<div class="hud"><div class="pts" hidden><span id="n">0</span><small id="z"></small></div><a class="bt" id="volta" href="/">Voltar ao site</a><div class="dir" hidden><div class="vid" role="img"></div><button type="button" id="pausa">Pausa</button></div></div>
+<div id="dito" role="status"></div>
+<div class="pad" hidden><button type="button" data-d="-1" aria-label="Ir para a esquerda"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" data-d="1" aria-label="Ir para a direita"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+<div class="capa"><div class="cx" id="cx"></div></div>
+<script src="/assets/three.min.js"></script><script src="/assets/brain-data.js"></script><script src="/assets/brain.js"></script><script src="/assets/jogo.js"></script></body></html>
