@@ -94,7 +94,7 @@
     setTimeout(() => (e.target.textContent = 'Copiar endereço'), 2500);
   };
 
-  /* Folhas: amostras, pedidos, check-ups */
+  /* Folhas: amostras, pedidos, check-up */
   const sheet = (t, h) => {
     $('#ft').textContent = t;
     $('#fb').innerHTML = h;
@@ -135,9 +135,7 @@
     };
   };
 
-  const check = (k) => {
-    $('#ct').textContent = ['Check-up de saúde cerebral', 'Check-up de queixas de memória'][k];
-    $$('.checkup-widget').forEach((w, i) => (w.hidden = i != k));
+  const check = () => {
     $('#check-up').showModal();
     $('#check-up').scrollTop = 0;
   };
@@ -170,7 +168,7 @@
       );
     }
     if ((b = q('[data-ask]'))) ask(+b.dataset.ask);
-    if ((b = q('[data-check]'))) check(+b.dataset.check);
+    if (q('[data-check]')) check();
   });
 
   /* Barra móvel, cookies e secção atual */
@@ -203,7 +201,8 @@
   /* Ligações antigas ou diretas: abre o serviço ou o check-up indicado no endereço */
   const chega = () => {
     const h = decodeURIComponent(location.hash.slice(1));
-    if (h == 'check-up') check(0);
+    if (h == 'check-up') check();
+    else if (h == 'queixas') go('explorar');
     else if (h == 'advento') go('recursos-gratuitos');
     else if (h && document.getElementById(h)?.tagName == 'DETAILS') go(h);
   };

@@ -665,8 +665,6 @@ summary > .i {
 }
 .mini {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
   margin-top: 1.25rem;
 }
 .mini article {
@@ -675,12 +673,10 @@ summary > .i {
   border-radius: 24px;
   padding: 1.5rem;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-.mini .link {
-  margin-top: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
 }
 
 /* Sobre, projetos, perguntas */
@@ -1237,7 +1233,7 @@ mark {
   }
 }
 
-/* Check-ups dentro da folha: tons do site e sempre em modo claro */
+/* Check-up dentro da folha: tons do site e sempre em modo claro */
 .checkup-widget {
   color-scheme: light;
   scroll-margin-top: 7rem;
