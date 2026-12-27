@@ -5,8 +5,6 @@
     MAIL = 'telmamirandaneuropsicologa@gmail.com';
   const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
 
-  /* Lobos ligados a cada queixa: 0 frontal, 1 parietal, 2 temporal, 3 occipital, 4 cerebelo */
-  const areas = [[2], [0, 1], [0, 2], [0], [1, 2]];
   const samples = [
     [
       ['p3', 'Orientação temporal'],
@@ -201,106 +199,6 @@
     { rootMargin: '-45% 0px -50% 0px' },
   );
   ['sobre', 'projetos', 'perguntas'].forEach((i) => now.observe(document.getElementById(i)));
-
-  /* Áreas: uma aberta de cada vez */
-  const zs = $$('.chips [aria-controls]');
-  zs.forEach(
-    (b) =>
-      (b.onclick = () => {
-        const o = b.getAttribute('aria-expanded') != 'true';
-        zs.forEach((z) => {
-          z.setAttribute('aria-expanded', z == b && o);
-          panel(z).hidden = !(z == b && o);
-        });
-        if (o) zona(zs.indexOf(b));
-        const v = $('.ver').getBoundingClientRect(),
-          d = b.getBoundingClientRect().top - v.bottom;
-        if (o && innerWidth <= 800 && d < 0) scrollBy({ top: d - 6, behavior: calm.matches ? 'auto' : 'smooth' });
-      }),
-  );
-
-  /* Cérebro das queixas: carrega só quando a secção se aproxima. Sem WebGL, fica a lista */
-  const lobos = [
-    ['Lobo frontal', 'planear, decidir e controlar impulsos'],
-    ['Lobo parietal', 'reunir informação do corpo e do espaço'],
-    ['Lobo temporal', 'memória, linguagem e reconhecimento'],
-    ['Lobo occipital', 'interpretar o que os olhos captam'],
-    ['Cerebelo', 'movimento, equilíbrio e precisão'],
-  ];
-  const ex = $('#explorar'),
-    leg = $('.leg'); /* tons da marca: a zona principal e, quando há duas, a segunda */
-  const T = {
-    forte: ['#7a2f4e', '#c9748f'],
-    calma: '#efd3da',
-    base: { neutro: '#e5c1cb', nucleo: '#d3a3b0', branca: '#f7e6ea', tronco: '#dcb4bf' },
-  };
-  let ativa = 0,
-    pinta = () => {};
-  const nomes = (z) =>
-    (leg.innerHTML = z.map((i) => `<li><b>${lobos[i][0]}</b><span>${lobos[i][1]}</span></li>`).join(''));
-  function zona(i) {
-    ativa = i;
-    nomes(areas[i]);
-    pinta(areas[i]);
-  }
-  zona(0);
-  const js = (s) =>
-    new Promise((ok, ko) => {
-      const e = document.createElement('script');
-      e.src = s;
-      e.onload = ok;
-      e.onerror = ko;
-      document.head.append(e);
-    });
-  const perto = new IntersectionObserver(
-    async (e) => {
-      if (!e[0].isIntersecting) return;
-      perto.disconnect();
-      try {
-        await js('/assets/three.min.js');
-        await js('/assets/brain-data.js');
-        await js('/assets/brain.js');
-        const P = Pecas3D,
-          m = innerWidth < 800,
-          S = P.stage(ex, { width: 3.75, height: 3, look: -0.1, shadow: [3.2, 1.3, -1.4], yaw: Math.PI });
-        const C = P.cerebro(S.g, true, T.base),
-          forte = T.forte.map(P.col),
-          calma = P.col(T.calma);
-        let z = [];
-        pinta = (n) => {
-          z = n;
-          S.ty = Math.PI + (n[0] == 1 ? -0.3 : n[0] == 0 ? 0.4 : n[0] == 3 ? -0.9 : n[0] == 4 ? -0.7 : 0.05);
-          S.wake();
-        };
-        S.tick = (dt) => {
-          C.pieces.forEach((p) => {
-            p.o = P.ease(p.o, z.includes(p.l) ? 0.17 : 0, dt);
-            p.me.position.copy(p.dir).multiplyScalar(p.o);
-          });
-          C.mats.forEach((q, i) => q.color.lerp(z.includes(i) ? forte[z.indexOf(i)] : calma, P.calm.matches ? 1 : 0.1));
-        };
-        S.tap = (rc) => {
-          const h = rc.intersectObjects(C.pieces.map((p) => p.me))[0];
-          if (!h) return;
-          const l = C.pieces.find((p) => p.me == h.object).l,
-            a = [3, 1, 0][l];
-          if (a == null) {
-            nomes([l]);
-            pinta([l]);
-            return;
-          }
-          if (zs[a].getAttribute('aria-expanded') != 'true') zs[a].click();
-        };
-        pinta(areas[ativa]);
-        ex.classList.add('pronto');
-      } catch (x) {
-        console.warn(x);
-        $('.st', ex).remove();
-      }
-    },
-    { rootMargin: '600px' },
-  );
-  perto.observe(ex);
 
   /* Ligações antigas ou diretas: abre o serviço ou o check-up indicado no endereço */
   const chega = () => {
