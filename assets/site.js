@@ -136,7 +136,7 @@
   };
 
   const check = (k) => {
-    $('#ct').textContent = ['Check-up de saúde cerebral', 'Check-up de queixas de memória'][k];
+    $('#ct').textContent = 'Check-up de saúde cerebral';
     $$('.checkup-widget').forEach((w, i) => (w.hidden = i != k));
     $('#check-up').showModal();
     $('#check-up').scrollTop = 0;
