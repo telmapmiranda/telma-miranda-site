@@ -110,7 +110,7 @@
     ]);
     const eventName = resourceEvents.get(event.target.dataset.recurso);
     if (eventName) {
-      window.gtag('event', eventName);
+      window.gtag('event', event.submitter?.value === 'wa' ? eventName.replace('_email_', '_whatsapp_') : eventName);
       recordIndicator(event.target.dataset.recurso === 'Quadro de orientação' ? 'board' : 'book');
     }
   }, true);

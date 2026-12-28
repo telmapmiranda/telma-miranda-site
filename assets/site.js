@@ -2,7 +2,8 @@
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'),
-    MAIL = 'telmamirandaneuropsicologa@gmail.com';
+    MAIL = 'telmamirandaneuropsicologa@gmail.com',
+    WA = 'https://wa.me/message/OALA7YP2ZMDSK1';
   const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
 
   const samples = [
@@ -109,7 +110,7 @@
     const n = ['Quadro de orientação', 'Caderno de exercícios'][k];
     sheet(
       'Pedir ' + n.toLowerCase(),
-      `<p>No fim, o pedido abre na sua aplicação de email para confirmar o envio.</p><form class="form resource-form" data-recurso="${n}">${fi('O seu nome', 'f-nome')}${fi('Email para receber o recurso', 'f-email', 'email')}${k ? se('Para quem é?', 'f-quem', ['Para mim', 'Para um familiar']) + fi('Nome da pessoa a quem se destina', 'f-dest', 'text', 'hidden') + se('Nível dos exercícios', 'f-nivel', ['Ligeiro', 'Moderado', 'Exigente']) + se('Precisa de letra grande?', 'f-letra', ['Sim', 'Não']) + `<fieldset class="full"><legend>Temas preferidos (até dois)</legend><div class="themes">${['Culinária', 'Jardinagem', 'Desporto', 'Portugal e viagens', 'Música', 'Animais'].map((t, i) => `<label><input type="checkbox" id="t${i}" value="${t}">${t}</label>`).join('')}</div></fieldset>` : fi('Nome da pessoa a quem se destina', 'f-dest') + fi('Freguesia', 'f-freg') + se('Distrito', 'f-dist', districts) + se('Onde passa a maior parte do dia?', 'f-onde', ['Casa', 'Centro de dia', 'Lar', 'Hospital'])}<p class="full" style="font-size:.95rem">Os dados servem apenas para preparar e enviar o recurso. Se for para outra pessoa, confirme que ela concorda. <a href="/privacidade#privacidade">Privacidade</a></p><button class="btn full">Preparar email</button><p class="full" role="status"></p></form>`,
+      `<p>No fim, escolha se quer enviar o pedido por email ou por WhatsApp.</p><form class="form resource-form" data-recurso="${n}">${fi('O seu nome', 'f-nome')}${fi('Email para receber o recurso', 'f-email', 'email')}${k ? se('Para quem é?', 'f-quem', ['Para mim', 'Para um familiar']) + fi('Nome da pessoa a quem se destina', 'f-dest', 'text', 'hidden') + se('Nível dos exercícios', 'f-nivel', ['Ligeiro', 'Moderado', 'Exigente']) + se('Precisa de letra grande?', 'f-letra', ['Sim', 'Não']) + `<fieldset class="full"><legend>Temas preferidos (até dois)</legend><div class="themes">${['Culinária', 'Jardinagem', 'Desporto', 'Portugal e viagens', 'Música', 'Animais'].map((t, i) => `<label><input type="checkbox" id="t${i}" value="${t}">${t}</label>`).join('')}</div></fieldset>` : fi('Nome da pessoa a quem se destina', 'f-dest') + fi('Freguesia', 'f-freg') + se('Distrito', 'f-dist', districts) + se('Onde passa a maior parte do dia?', 'f-onde', ['Casa', 'Centro de dia', 'Lar', 'Hospital'])}<p class="full" style="font-size:.95rem">Os dados servem apenas para preparar e enviar o recurso. Se for para outra pessoa, confirme que ela concorda. <a href="/privacidade#privacidade">Privacidade</a></p><div class="acts full"><button class="btn" value="email">Enviar por email</button><button class="btn line" value="wa"><svg class="i" aria-hidden="true"><use href="#wa"></use></svg>Enviar por WhatsApp</button></div><div class="full envio" role="status"></div></form>`,
     );
     const f = $('#fb form');
     f.onchange = () => {
@@ -121,16 +122,34 @@
         full = c.filter((x) => x.checked).length > 1;
       c.forEach((x) => (x.disabled = full && !x.checked));
     };
-    f.onsubmit = (e) => {
+    f.onsubmit = async (e) => {
       e.preventDefault();
+      const wa = e.submitter?.value == 'wa',
+        out = $('[role=status]', f);
       const body = $$('input,select', f)
         .filter((i) => (i.type == 'checkbox' ? i.checked : i.value && !i.closest('[hidden]')))
         .map((i) =>
-          i.type == 'checkbox' ? 'Tema: ' + i.value : i.closest('label').firstChild.textContent + ': ' + i.value,
+          i.type == 'checkbox' ? 'Tema: ' + i.value : i.closest('label').firstChild.textContent.replace(/\?$/, '') + ': ' + i.value,
         )
         .join('\r\n');
-      $('[role=status]', f).textContent =
-        'Confirme o envio na sua aplicação de email. Se não abrir, escreva para ' + MAIL + '.';
+      if (wa) {
+        /* o link curto do WhatsApp não aceita texto: o pedido é copiado para colar na conversa */
+        const txt = 'Pedido gratuito: ' + n + '\n' + body.replace(/\r/g, '');
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch {
+          ok = false;
+        }
+        out.innerHTML = `<p><b>${ok ? 'O seu pedido está copiado.' : 'Copie o texto do seu pedido.'}</b> Abra a conversa, cole o texto e envie.</p><textarea readonly rows="5" aria-label="Texto do pedido"></textarea><a class="btn" href="${WA}" target="_blank" rel="noopener">Abrir o WhatsApp</a>`;
+        const ta = $('textarea', out);
+        ta.value = txt;
+        ta.onfocus = () => ta.select();
+        out.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' });
+        return;
+      }
+      out.textContent =
+        'Confirme o envio na sua aplicação de email. Se não abrir, use o botão do WhatsApp ou escreva para ' + MAIL + '.';
       location.href = `mailto:${MAIL}?subject=${encodeURIComponent('Pedido gratuito — ' + n)}&body=${encodeURIComponent(body)}`;
     };
   };

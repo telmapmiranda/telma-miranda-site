@@ -941,6 +941,23 @@ input[type='checkbox'] {
 .form .full {
   grid-column: 1/-1;
 }
+.envio {
+  scroll-margin-bottom: 1.5rem;
+}
+.envio:not(:empty) {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+.envio textarea {
+  width: 100%;
+  border: 1.5px solid #a78593;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
 .themes {
   display: grid;
   grid-template-columns: 1fr 1fr;
